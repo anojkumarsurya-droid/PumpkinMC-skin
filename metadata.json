@@ -1,0 +1,6 @@
+{
+  "name": "PumpkinSkins Studio",
+  "description": "Complete Rust plugin generator, live 3D skin and cape command simulator, and setup workbench for PumpkinMC Minecraft servers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
