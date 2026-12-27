@@ -1297,18 +1297,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 `;
 
-  const buildYml = `name: Build PumpkinMC Plugin
+  const buildPluginYml = `name: Build Plugin WASM
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
-
-permissions:
-  contents: write
 
 jobs:
   build-wasm:
@@ -1327,27 +1323,15 @@ jobs:
       - name: Cache Cargo registry and target
         uses: Swatinem/rust-cache@v2
 
-      - name: Compile release WebAssembly binary
+      - name: Build release WebAssembly plugin
         run: cargo build --release --target wasm32-wasip3
 
-      - name: Upload plugin artifact
+      - name: Upload .wasm file
         uses: actions/upload-artifact@v4
         with:
           name: ${pkgName}-wasm
-          path: |
-            target/wasm32-wasip3/release/${pkgName}.wasm
-            config/plugin_config.toml
-            config/pumpkin_config_snippet.toml
+          path: target/wasm32-wasip3/release/${pkgName}.wasm
           if-no-files-found: error
-
-      - name: Attach artifact to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            target/wasm32-wasip3/release/${pkgName}.wasm
-            config/plugin_config.toml
-            config/pumpkin_config_snippet.toml
 `;
 
   const readmeMd = `# ${pkgName}
@@ -1428,7 +1412,7 @@ Minecraft Java clients cryptographically verify Mojang's signature on the \`text
 \`\`\`text
 .
 ├── .cargo/config.toml
-├── .github/workflows/build.yml
+├── .github/workflows/build_plugin.yml
 ├── .gitignore
 ├── Cargo.toml
 ├── LICENSE
@@ -1526,12 +1510,12 @@ Released under the [MIT License](LICENSE).
       content: cargoConfigToml,
     },
     {
-      path: '.github/workflows/build.yml',
-      name: 'build.yml',
+      path: '.github/workflows/build_plugin.yml',
+      name: 'build_plugin.yml',
       folder: '.github/workflows',
       language: 'yaml',
-      summary: 'GitHub Actions workflow to build the .wasm plugin and attach release artifacts.',
-      content: buildYml,
+      summary: 'GitHub Actions workflow that builds and uploads only the compiled .wasm file.',
+      content: buildPluginYml,
     },
     {
       path: `config/plugin_config.toml`,
